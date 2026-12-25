@@ -1,0 +1,9 @@
+[submodule "external/corsair"]
+	path = external/corsair
+	url = https://github.com/esynr3z/corsair
+[submodule "external/awgn_generator"]
+	path = external/awgn_generator
+	url = https://github.com/jfievet/awgn_generator
+[submodule "external/spi_register_bridge"]
+	path = external/spi_register_bridge
+	url = https://github.com/jfievet/spi_register_bridge
