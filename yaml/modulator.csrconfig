@@ -1,0 +1,14 @@
+[globcfg]
+base_address = 0
+data_width = 32
+address_width = 32
+register_reset = sync_pos
+address_increment = none
+address_alignment = data_width
+force_name_case = none
+regmap_path = modulator.yaml
+
+[vhdl_module]
+generator = generate_registers.py::ProjectVhdl
+path = ../src/modulator_regs.vhd
+interface = axil

@@ -1,0 +1,128 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: NOISE_ENABLE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: '0: output zero samples without draining the FIFO. 1: use alternating
+      FIFO samples for I and Q after initial full prefill. Advertised output beats
+      are preserved.'
+  - name: RESTART
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: After the advertised beat retires, reset the fixed-seed generator,
+      FIFO and I/Q phase, then automatically refill to full. Does not clear SAMPLE_COUNT.
+  - name: CLEAR_COUNTER
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear transfer counter; has priority over increment on the same edge.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: PLACEHOLDER_ACTIVE
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: 'Always zero: real Box-Muller noise is implemented.'
+  - name: NOISE_IMPLEMENTED
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 1
+    hardware: q
+    description: Always one in version 1.4 and later.
+  - name: FIFO_FULL
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: All RAM slots occupied; raw writes are backpressured.
+  - name: FIFO_PRIMED
+    lsb: 3
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Initial fill-to-full observed. Sticky until reset or applied RESTART.
+  - name: FIFO_EMPTY
+    lsb: 4
+    width: 1
+    access: ro
+    reset: 1
+    hardware: q
+    description: No raw scalar remains in RAM or its read register.
+- name: NOISE_GAIN
+  address: 8
+  description: noise gain
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 16
+    access: rw
+    reset: 0
+    hardware: o
+    description: Unsigned Q1.15 relative to full scale 32768. Integer code G gives
+      approximately G ADC-unit RMS per component. Raw Q5.18 samples are multiplied
+      by G, rounded and saturated to signed 16 bits. Gain is latched per I/Q pair.
+- name: SEED_I
+  address: 12
+  description: seed i
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 1
+    hardware: o
+    description: Stored/reserved; does not affect the fixed external generic seed
+      in version 1.4.
+- name: SEED_Q
+  address: 16
+  description: seed q
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 2
+    hardware: o
+    description: Stored/reserved; does not affect the fixed external generic seed
+      in version 1.4.
+- name: SAMPLE_COUNT_L
+  address: 20
+  description: sample count l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of accepted noise-stream transfers into the adder; may
+      include one prefetched sample.
+- name: SAMPLE_COUNT_H
+  address: 24
+  description: sample count h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of accepted noise-stream transfers.

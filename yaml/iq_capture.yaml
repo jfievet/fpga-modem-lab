@@ -1,0 +1,171 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: TRIGGER
+    lsb: 0
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Latch capture configuration and start from RAM index zero when idle;
+      ignored while busy.
+  - name: ABORT
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Cancel capture without incrementing completion count or exposing
+      partial RAM contents.
+  - name: CLEAR_STATUS
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear sticky status flags; preserve data and an active operation.
+  - name: CLEAR_CAPTURE_COUNT
+    lsb: 3
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear completed-capture count, including on a simultaneous completion.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: BUSY
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: An acquisition or measurement operation is active, including arithmetic
+      drain.
+  - name: DONE
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Sticky indication of completed acquisition or measurement; cleared
+      by a new accepted start or status clear.
+  - name: RAM_FULL
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Captured count equals the configured physical RAM depth.
+  - name: CONFIG_ERROR
+    lsb: 3
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Invalid acquisition configuration; operation not started.
+  - name: ABORTED
+    lsb: 4
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Operation interrupted by STOP or ABORT.
+- name: SOURCE_SELECT
+  address: 8
+  description: source select
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 2
+    access: rw
+    reset: 2
+    hardware: o
+    description: 0 modulator accepted output; 1 paired consumed noise; 2 accepted
+      noisy output; 3 invalid. Latched at TRIGGER.
+- name: CAPTURE_LENGTH
+  address: 12
+  description: capture length
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 4096
+    hardware: o
+    description: Samples to capture, 1..RAM_DEPTH. Reset equals G_IQ_CAPTURE_DEPTH
+      (default 4096). Latched at TRIGGER.
+- name: CAPTURED_COUNT
+  address: 16
+  description: captured count
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Samples stored, including partial count after ABORT. Only completed
+      captures are readable.
+- name: CAPTURE_COUNT
+  address: 20
+  description: capture count
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Completed captures modulo 2^32; ABORT does not increment it.
+- name: RAM_DEPTH
+  address: 24
+  description: ram depth
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 4096
+    hardware: q
+    description: Actual G_IQ_CAPTURE_DEPTH, not a configurable software value.
+- name: WRITE_POINTER
+  address: 28
+  description: write pointer
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Next sequential write index; equals RAM_DEPTH after a full-depth
+      capture.
+- name: RAM_BASE_ADDRESS
+  address: 32
+  description: ram base address
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 40
+    hardware: q
+    description: Local 62-word RAM window base (0x28); add the wrapper capture base
+      (0xE0) for global address 0x108.
+- name: RAM_READ_INDEX
+  address: 36
+  description: First captured sample exposed in the RAM read window
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 0
+    hardware: o
+    description: Window base sample index; word n at local 0x28+4*n reads RAM[index+n],
+      n=0..61. Latched independently for each AXI read. No automatic increment; writes
+      respect WSTRB.

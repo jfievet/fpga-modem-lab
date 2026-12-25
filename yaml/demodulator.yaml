@@ -1,0 +1,110 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: ENABLE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: Enable new stream production or acceptance. Already advertised output
+      transfers drain when disabled.
+  - name: CLEAR_COUNTERS
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear symbol and bit counters; priority over increments.
+  - name: FLUSH
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Discard incomplete grouping and pending data; an advertised stalled
+      output beat is preserved until accepted.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: RUNNING
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Enabled to produce or accept new data; buffered output can still
+      drain while disabled.
+  - name: BACKPRESSURE
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: An output beat is valid and its downstream ready is low.
+  - name: PENDING_BITS
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: At least one demodulated output bit remains pending.
+- name: MODULATION
+  address: 8
+  description: modulation
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: 0 BPSK, 1 QPSK. I sign is first; Q sign is second. Change only when
+      disabled and flushed.
+- name: SYMBOL_COUNT_L
+  address: 12
+  description: symbol count l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of accepted input symbols.
+- name: SYMBOL_COUNT_H
+  address: 16
+  description: symbol count h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of accepted input symbols.
+- name: BIT_COUNT_L
+  address: 20
+  description: bit count l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of completed output-bit transfers.
+- name: BIT_COUNT_H
+  address: 24
+  description: bit count h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of completed output-bit transfers.

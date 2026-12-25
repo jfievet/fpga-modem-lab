@@ -1,0 +1,99 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: ENABLE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: Enable new stream production or acceptance. Already advertised output
+      transfers drain when disabled.
+  - name: CLEAR_COUNTER
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear transfer counter; has priority over increment on the same edge.
+  - name: FLUSH
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Discard incomplete grouping and pending data; an advertised stalled
+      output beat is preserved until accepted.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: RUNNING
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Enabled to produce or accept new data; buffered output can still
+      drain while disabled.
+  - name: PARTIAL_SYMBOL
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: First QPSK component is stored; waiting for the second bit.
+  - name: BACKPRESSURE
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: An output beat is valid and its downstream ready is low.
+- name: MODULATION
+  address: 8
+  description: modulation
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: 0 BPSK, 1 QPSK. Change only when disabled and flushed.
+- name: AMPLITUDE
+  address: 12
+  description: amplitude
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 15
+    access: rw
+    reset: 8192
+    hardware: o
+    description: Unsigned per-component magnitude 0..32767. Zero is allowed but carries
+      no sign information.
+- name: SYMBOL_COUNT_L
+  address: 16
+  description: symbol count l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of completed output-symbol transfers.
+- name: SYMBOL_COUNT_H
+  address: 20
+  description: symbol count h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of completed output-symbol transfers.

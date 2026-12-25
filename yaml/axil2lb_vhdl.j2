@@ -1,0 +1,119 @@
+{# Project override of Corsair's embedded AXI transport, not a separate bank. #}
+{% macro axil_ports() %}
+{% if module_name == 'iq_capture_regs' %}
+    ram_addr : out std_logic_vector(31 downto 0);
+    ram_ren : out std_logic;
+    ram_data : in std_logic_vector(31 downto 0);
+    ram_rvalid : in std_logic;
+    ram_available : in std_logic;
+    ram_count : in std_logic_vector(31 downto 0);
+{% endif %}
+{% for channel, direction, width in [('awaddr','in',32),('awprot','in',3),('awvalid','in',1),('awready','out',1),('wdata','in',32),('wstrb','in',4),('wvalid','in',1),('wready','out',1),('bresp','out',2),('bvalid','out',1),('bready','in',1),('araddr','in',32),('arprot','in',3),('arvalid','in',1),('arready','out',1),('rdata','out',32),('rresp','out',2),('rvalid','out',1),('rready','in',1)] %}
+    axil_{{ channel }} : {{ direction }} {% if width == 1 %}std_logic{% else %}std_logic_vector({{ width-1 }} downto 0){% endif %}{% if not loop.last %};{% endif %}{{ '\n' }}
+{% endfor %}
+{% endmacro %}
+{% macro axil_signals(regmap_embed=False) %}
+signal wready, wen, ren, rvalid : std_logic;
+signal waddr, wdata, raddr, rdata : std_logic_vector(31 downto 0);
+signal wstrb : std_logic_vector(3 downto 0);
+signal aw_pending, w_pending, b_valid, r_valid : std_logic;
+signal read_state : integer range 0 to 3;
+signal write_hit, read_hit : std_logic;
+signal read_value : std_logic_vector(31 downto 0);
+signal read_response, write_response : std_logic_vector(1 downto 0);
+{% if module_name == 'iq_capture_regs' %}
+signal ram_hit : std_logic;
+signal ram_index_latched : unsigned(31 downto 0);
+signal ram_effective_index : unsigned(32 downto 0);
+{% endif %}
+{% endmacro %}
+{% macro axil_core() %}
+-- One outstanding transaction in each direction. AW and W are independent.
+axil_awready <= not (aw_pending or b_valid) when rst = '0' else '0';
+axil_wready <= not (w_pending or b_valid) when rst = '0' else '0';
+axil_bvalid <= b_valid;
+axil_bresp <= write_response;
+axil_arready <= '1' when read_state = 0 and rst = '0' else '0';
+axil_rvalid <= r_valid;
+axil_rdata <= read_value;
+axil_rresp <= read_response;
+write_hit <= '1' when
+{% for reg in rmap %}    waddr = x"{{ '%08X' % reg.address }}"{% if not loop.last %} or{% endif %}
+{% endfor %}    else '0';
+read_hit <= '1' when
+{% for reg in rmap %}    raddr = x"{{ '%08X' % reg.address }}"{% if not loop.last %} or{% endif %}
+{% endfor %}    else '0';
+wen <= aw_pending and w_pending and not b_valid and write_hit and not rst;
+ren <= '1' when read_state = 1 and read_hit = '1' and rst = '0' else '0';
+{% if module_name == 'iq_capture_regs' %}
+-- Single synchronous RAM port shared by capture writes and idle readback.
+ram_effective_index <= resize(ram_index_latched, 33) +
+    resize(shift_right(unsigned(raddr) - to_unsigned(40, 32), 2), 33);
+ram_hit <= '1' when unsigned(raddr) >= to_unsigned(40, 32) and
+    unsigned(raddr) <= to_unsigned(284, 32) and
+    raddr(1 downto 0) = "00" and
+    ram_effective_index < resize(unsigned(ram_count), 33) and
+    ram_available = '1' else '0';
+ram_addr <= std_logic_vector(ram_effective_index(31 downto 0));
+ram_ren <= '1' when read_state = 1 and read_hit = '0' and ram_hit = '1' and rst = '0' else '0';
+{% endif %}
+process(clk) begin
+if rising_edge(clk) then
+    if rst = '1' then
+        aw_pending <= '0'; w_pending <= '0'; b_valid <= '0';
+        waddr <= (others => '0'); wdata <= (others => '0'); wstrb <= (others => '0');
+        raddr <= (others => '0'); read_value <= (others => '0');
+        read_response <= "00"; write_response <= "00";
+        read_state <= 0; r_valid <= '0';
+{% if module_name == 'iq_capture_regs' %}
+        ram_index_latched <= (others => '0');
+{% endif %}
+    else
+        if axil_awvalid = '1' and aw_pending = '0' and b_valid = '0' then
+            waddr <= axil_awaddr; aw_pending <= '1';
+        end if;
+        if axil_wvalid = '1' and w_pending = '0' and b_valid = '0' then
+            wdata <= axil_wdata; wstrb <= axil_wstrb; w_pending <= '1';
+        end if;
+        if aw_pending = '1' and w_pending = '1' and b_valid = '0' and wready = '1' then
+            aw_pending <= '0'; w_pending <= '0'; b_valid <= '1';
+            if write_hit = '1' then write_response <= "00";
+            else write_response <= "10"; end if;
+        elsif b_valid = '1' and axil_bready = '1' then b_valid <= '0';
+        end if;
+        case read_state is
+        when 0 =>
+            if axil_arvalid = '1' then
+                raddr <= axil_araddr; read_state <= 1;
+{% if module_name == 'iq_capture_regs' %}
+                ram_index_latched <= unsigned(csr_ram_read_index_value_ff);
+{% endif %}
+            end if;
+        when 1 =>
+            if read_hit = '1' then
+                if rvalid = '1' then
+                    read_value <= rdata; read_response <= "00"; r_valid <= '1'; read_state <= 3;
+                end if;
+{% if module_name == 'iq_capture_regs' %}
+            elsif ram_hit = '1' then read_state <= 2;
+{% endif %}
+            else
+                read_value <= (others => '0'); read_response <= "10";
+                r_valid <= '1'; read_state <= 3;
+            end if;
+        when 2 =>
+{% if module_name == 'iq_capture_regs' %}
+            if ram_rvalid = '1' then
+                read_value <= ram_data; read_response <= "00";
+                r_valid <= '1'; read_state <= 3;
+            end if;
+{% else %}
+            read_state <= 0;
+{% endif %}
+        when 3 =>
+            if axil_rready = '1' then r_valid <= '0'; read_state <= 0; end if;
+        end case;
+    end if;
+end if;
+end process;
+{% endmacro %}

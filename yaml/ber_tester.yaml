@@ -1,0 +1,289 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: START
+    lsb: 0
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Start when idle using latched configuration; ignored while busy.
+  - name: STOP
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Stop continuous BER and discard incomplete session; preserve last
+      completed results.
+  - name: CLEAR_ALL
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Stop BER; clear synchronization, I/Q pairing origin, current and
+      last results, count and status. Preserve configuration.
+  - name: CLEAR_STATUS
+    lsb: 3
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear sticky status flags; preserve data and an active operation.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: BUSY
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: An acquisition or measurement operation is active, including arithmetic
+      drain.
+  - name: SYNCHRONIZING
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Collecting or verifying the reference PRBS.
+  - name: SYNCHRONIZED
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Reference acquired; continuous sessions are running.
+  - name: MEASURING
+    lsb: 3
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Continuous BER measurement is active.
+  - name: DONE
+    lsb: 4
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Sticky indication of completed acquisition or measurement; cleared
+      by a new accepted start or status clear.
+  - name: SYNC_TIMEOUT_ERROR
+    lsb: 5
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Acquisition exceeded the raw-bit timeout and stopped.
+  - name: CONFIG_ERROR
+    lsb: 6
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Invalid acquisition configuration; operation not started.
+  - name: ABORTED
+    lsb: 7
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Operation interrupted by STOP or ABORT.
+- name: PN_SELECT
+  address: 8
+  description: pn select
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 2
+    access: rw
+    reset: 3
+    hardware: o
+    description: 0 PN8, 1 PN15, 2 PN23, 3 PN31; latched at accepted START.
+- name: MODULATION
+  address: 12
+  description: modulation
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: 0 BPSK, 1 QPSK; latched at START.
+- name: IQ_AMBIGUITY
+  address: 16
+  description: iq ambiguity
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 3
+    access: rw
+    reset: 0
+    hardware: o
+    description: 0 I,Q; 1 -I,Q; 2 I,-Q; 3 -I,-Q; 4 Q,I; 5 -Q,I; 6 Q,-I; 7 -Q,-I. BPSK
+      accepts 0 or 1.
+- name: SYNC_LENGTH
+  address: 20
+  description: sync length
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 64
+    hardware: o
+    description: Nonzero number of consecutive matching verification bits after reconstruction.
+      Latched at START.
+- name: TARGET_BITS_L
+  address: 24
+  description: target bits l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 1000000
+    hardware: o
+    description: Low 32 bits of nonzero session length; latched at START.
+- name: TARGET_BITS_H
+  address: 28
+  description: target bits h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 0
+    hardware: o
+    description: High 32 bits of session length; latched at START.
+- name: CURRENT_BITS_L
+  address: 32
+  description: current bits l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits measured in the active session; zero at each session
+      boundary.
+- name: CURRENT_BITS_H
+  address: 36
+  description: current bits h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits measured in the active session.
+- name: CURRENT_ERRORS_L
+  address: 40
+  description: current errors l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of errors in active session.
+- name: CURRENT_ERRORS_H
+  address: 44
+  description: current errors h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of errors in active session.
+- name: LAST_BITS_L
+  address: 48
+  description: last bits l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of last completed session length; STOP preserves it.
+- name: LAST_BITS_H
+  address: 52
+  description: last bits h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of last completed session length.
+- name: LAST_ERRORS_L
+  address: 56
+  description: last errors l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of last completed error count.
+- name: LAST_ERRORS_H
+  address: 60
+  description: last errors h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of last completed error count.
+- name: MEASUREMENT_COUNT
+  address: 64
+  description: measurement count
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Completed sessions modulo 2^32. Guard the full LAST register set
+      with this counter.
+- name: SYNC_TIMEOUT
+  address: 68
+  description: sync timeout
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 65536
+    hardware: o
+    description: Raw received-bit acquisition limit; zero disables timeout; latched
+      at START.
+- name: SYNC_BIT_COUNT
+  address: 72
+  description: sync bit count
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Raw received bits during acquisition, saturating at 0xFFFFFFFF.

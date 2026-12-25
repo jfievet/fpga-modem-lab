@@ -1,0 +1,133 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: START
+    lsb: 0
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Start when idle using latched configuration; ignored while busy.
+  - name: CLEAR
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Cancel power acquisition and clear results, counters and statuses;
+      preserve configuration.
+  - name: CLEAR_STATUS
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear sticky status flags; preserve data and an active operation.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: BUSY
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: An acquisition or measurement operation is active, including arithmetic
+      drain.
+  - name: DONE
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Sticky indication of completed acquisition or measurement; cleared
+      by a new accepted start or status clear.
+  - name: CONFIG_ERROR
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Invalid acquisition configuration; operation not started.
+- name: SAMPLE_LENGTH
+  address: 8
+  description: sample length
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 1024
+    hardware: o
+    description: Number of observed signal/noise pairs per one-shot acquisition, 1..0xFFFFFFFF;
+      latched at START.
+- name: SAMPLE_COUNT
+  address: 12
+  description: sample count
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Pairs accumulated in current or completed acquisition; reaches exactly
+      SAMPLE_LENGTH.
+- name: SIGNAL_SUM_L
+  address: 16
+  description: signal sum l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of completed signal power sum; zero during acquisition.
+- name: SIGNAL_SUM_H
+  address: 20
+  description: signal sum h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of completed signal power sum.
+- name: NOISE_SUM_L
+  address: 24
+  description: noise sum l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of completed noise power sum; zero during acquisition.
+- name: NOISE_SUM_H
+  address: 28
+  description: noise sum h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of completed noise power sum.
+- name: MEASUREMENT_COUNT
+  address: 32
+  description: measurement count
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Completed one-shot measurements modulo 2^32; CLEAR resets it.

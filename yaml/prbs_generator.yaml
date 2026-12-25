@@ -1,0 +1,134 @@
+regmap:
+- name: CONTROL
+  address: 0
+  description: control
+  bitfields:
+  - name: ENABLE
+    lsb: 0
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: Enable new stream production or acceptance. Already advertised output
+      transfers drain when disabled.
+  - name: RESTART
+    lsb: 1
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Reinitialize PN/seed and reset injection phase after any advertised
+      stalled bit is accepted. Preserve ERROR_ENABLE if injection should remain enabled.
+  - name: CLEAR_COUNTER
+    lsb: 2
+    width: 1
+    access: wosc
+    reset: 0
+    hardware: o
+    description: Clear transmitted BIT_COUNT; priority over same-edge increment. Does
+      not reset the injection phase. Preserve ERROR_ENABLE when issuing this command.
+  - name: ERROR_ENABLE
+    lsb: 3
+    width: 1
+    access: rw
+    reset: 0
+    hardware: o
+    description: Invert every 1000th accepted output bit without changing the LFSR.
+      First error follows 999 clean bits. Mode changes wait for an advertised stalled
+      bit to retire. Reset, applied RESTART and mode transitions reset injection phase;
+      pause preserves it; CLEAR_COUNTER does not change it.
+- name: STATUS
+  address: 4
+  description: status
+  bitfields:
+  - name: RUNNING
+    lsb: 0
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Enabled to produce or accept new data; buffered output can still
+      drain while disabled.
+  - name: INVALID_SEED
+    lsb: 1
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: Last applied active seed was zero; all-ones fallback used. Cleared
+      by a valid RESTART.
+  - name: BACKPRESSURE
+    lsb: 2
+    width: 1
+    access: ro
+    reset: 0
+    hardware: q
+    description: An output beat is valid and its downstream ready is low.
+- name: PN_SELECT
+  address: 8
+  description: pn select
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 2
+    access: rw
+    reset: 3
+    hardware: o
+    description: 0 PN8, 1 PN15, 2 PN23, 3 PN31. Applied on RESTART.
+- name: SEED
+  address: 12
+  description: seed
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 2147483647
+    hardware: o
+    description: Low active PN-width bits initialize the LFSR on RESTART; zero falls
+      back to all ones. Bit 31 is ignored.
+- name: BIT_PERIOD
+  address: 16
+  description: bit period
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: rw
+    reset: 100
+    hardware: o
+    description: Nominal cycles per accepted bit without backpressure; zero means
+      one.
+- name: BIT_COUNT_L
+  address: 20
+  description: bit count l
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: Low 32 bits of transmitted-bit handshakes; CLEAR_COUNTER resets it.
+- name: BIT_COUNT_H
+  address: 24
+  description: bit count h
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 0
+    hardware: q
+    description: High 32 bits of transmitted-bit handshakes.
+- name: LFSR_STATE
+  address: 28
+  description: lfsr state
+  bitfields:
+  - name: VALUE
+    lsb: 0
+    width: 32
+    access: ro
+    reset: 2147483647
+    hardware: q
+    description: Active LFSR state, zero extended to 32 bits.
