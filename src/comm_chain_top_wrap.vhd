@@ -52,13 +52,8 @@ architecture rtl of comm_chain_top_wrap is
     signal upstream_rresp, downstream_rresp : axi_2b_bus_type;
     signal upstream_rvalid, downstream_rvalid : std_logic_vector(nb_axi_lite_array-1 downto 0);
     signal upstream_rready, downstream_rready : std_logic_vector(nb_axi_lite_array-1 downto 0);
-    signal local_awaddr, local_araddr : axi_32b_bus_type;
 begin
-    -- rtl_common serial mode forwards global addresses; translate here.
-    addresses : for k in 0 to 6 generate
-        local_awaddr(k) <= std_logic_vector(unsigned(downstream_awaddr(k))-unsigned(C_ADDR_START(k)));
-        local_araddr(k) <= std_logic_vector(unsigned(downstream_araddr(k))-unsigned(C_ADDR_START(k)));
-    end generate;
+    -- The interconnect subtracts each configured base address once.
     upstream_awaddr(0) <= s_axi_awaddr;
     upstream_awvalid(0) <= s_axi_awvalid;
     s_axi_awready <= upstream_awready(0);
@@ -148,7 +143,7 @@ begin
                      G_AWGN_FIFO_DEPTH => G_AWGN_FIFO_DEPTH)
         port map (
             clk => clk, rst => rst,
-            s00_axi_awaddr => local_awaddr(0),
+            s00_axi_awaddr => downstream_awaddr(0),
             s00_axi_awprot => "000",
             s00_axi_awvalid => downstream_awvalid(0),
             s00_axi_awready => downstream_awready(0),
@@ -159,7 +154,7 @@ begin
             s00_axi_bresp => downstream_bresp(0),
             s00_axi_bvalid => downstream_bvalid(0),
             s00_axi_bready => downstream_bready(0),
-            s00_axi_araddr => local_araddr(0),
+            s00_axi_araddr => downstream_araddr(0),
             s00_axi_arprot => "000",
             s00_axi_arvalid => downstream_arvalid(0),
             s00_axi_arready => downstream_arready(0),
@@ -167,7 +162,7 @@ begin
             s00_axi_rresp => downstream_rresp(0),
             s00_axi_rvalid => downstream_rvalid(0),
             s00_axi_rready => downstream_rready(0),
-            s01_axi_awaddr => local_awaddr(1),
+            s01_axi_awaddr => downstream_awaddr(1),
             s01_axi_awprot => "000",
             s01_axi_awvalid => downstream_awvalid(1),
             s01_axi_awready => downstream_awready(1),
@@ -178,7 +173,7 @@ begin
             s01_axi_bresp => downstream_bresp(1),
             s01_axi_bvalid => downstream_bvalid(1),
             s01_axi_bready => downstream_bready(1),
-            s01_axi_araddr => local_araddr(1),
+            s01_axi_araddr => downstream_araddr(1),
             s01_axi_arprot => "000",
             s01_axi_arvalid => downstream_arvalid(1),
             s01_axi_arready => downstream_arready(1),
@@ -186,7 +181,7 @@ begin
             s01_axi_rresp => downstream_rresp(1),
             s01_axi_rvalid => downstream_rvalid(1),
             s01_axi_rready => downstream_rready(1),
-            s02_axi_awaddr => local_awaddr(2),
+            s02_axi_awaddr => downstream_awaddr(2),
             s02_axi_awprot => "000",
             s02_axi_awvalid => downstream_awvalid(2),
             s02_axi_awready => downstream_awready(2),
@@ -197,7 +192,7 @@ begin
             s02_axi_bresp => downstream_bresp(2),
             s02_axi_bvalid => downstream_bvalid(2),
             s02_axi_bready => downstream_bready(2),
-            s02_axi_araddr => local_araddr(2),
+            s02_axi_araddr => downstream_araddr(2),
             s02_axi_arprot => "000",
             s02_axi_arvalid => downstream_arvalid(2),
             s02_axi_arready => downstream_arready(2),
@@ -205,7 +200,7 @@ begin
             s02_axi_rresp => downstream_rresp(2),
             s02_axi_rvalid => downstream_rvalid(2),
             s02_axi_rready => downstream_rready(2),
-            s03_axi_awaddr => local_awaddr(3),
+            s03_axi_awaddr => downstream_awaddr(3),
             s03_axi_awprot => "000",
             s03_axi_awvalid => downstream_awvalid(3),
             s03_axi_awready => downstream_awready(3),
@@ -216,7 +211,7 @@ begin
             s03_axi_bresp => downstream_bresp(3),
             s03_axi_bvalid => downstream_bvalid(3),
             s03_axi_bready => downstream_bready(3),
-            s03_axi_araddr => local_araddr(3),
+            s03_axi_araddr => downstream_araddr(3),
             s03_axi_arprot => "000",
             s03_axi_arvalid => downstream_arvalid(3),
             s03_axi_arready => downstream_arready(3),
@@ -224,7 +219,7 @@ begin
             s03_axi_rresp => downstream_rresp(3),
             s03_axi_rvalid => downstream_rvalid(3),
             s03_axi_rready => downstream_rready(3),
-            s04_axi_awaddr => local_awaddr(4),
+            s04_axi_awaddr => downstream_awaddr(4),
             s04_axi_awprot => "000",
             s04_axi_awvalid => downstream_awvalid(4),
             s04_axi_awready => downstream_awready(4),
@@ -235,7 +230,7 @@ begin
             s04_axi_bresp => downstream_bresp(4),
             s04_axi_bvalid => downstream_bvalid(4),
             s04_axi_bready => downstream_bready(4),
-            s04_axi_araddr => local_araddr(4),
+            s04_axi_araddr => downstream_araddr(4),
             s04_axi_arprot => "000",
             s04_axi_arvalid => downstream_arvalid(4),
             s04_axi_arready => downstream_arready(4),
@@ -243,7 +238,7 @@ begin
             s04_axi_rresp => downstream_rresp(4),
             s04_axi_rvalid => downstream_rvalid(4),
             s04_axi_rready => downstream_rready(4),
-            s05_axi_awaddr => local_awaddr(5),
+            s05_axi_awaddr => downstream_awaddr(5),
             s05_axi_awprot => "000",
             s05_axi_awvalid => downstream_awvalid(5),
             s05_axi_awready => downstream_awready(5),
@@ -254,7 +249,7 @@ begin
             s05_axi_bresp => downstream_bresp(5),
             s05_axi_bvalid => downstream_bvalid(5),
             s05_axi_bready => downstream_bready(5),
-            s05_axi_araddr => local_araddr(5),
+            s05_axi_araddr => downstream_araddr(5),
             s05_axi_arprot => "000",
             s05_axi_arvalid => downstream_arvalid(5),
             s05_axi_arready => downstream_arready(5),
@@ -262,7 +257,7 @@ begin
             s05_axi_rresp => downstream_rresp(5),
             s05_axi_rvalid => downstream_rvalid(5),
             s05_axi_rready => downstream_rready(5),
-            s06_axi_awaddr => local_awaddr(6),
+            s06_axi_awaddr => downstream_awaddr(6),
             s06_axi_awprot => "000",
             s06_axi_awvalid => downstream_awvalid(6),
             s06_axi_awready => downstream_awready(6),
@@ -273,7 +268,7 @@ begin
             s06_axi_bresp => downstream_bresp(6),
             s06_axi_bvalid => downstream_bvalid(6),
             s06_axi_bready => downstream_bready(6),
-            s06_axi_araddr => local_araddr(6),
+            s06_axi_araddr => downstream_araddr(6),
             s06_axi_arprot => "000",
             s06_axi_arvalid => downstream_arvalid(6),
             s06_axi_arready => downstream_arready(6),

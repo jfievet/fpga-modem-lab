@@ -1018,3 +1018,75 @@ First exercise a depth-four adapter fixture with known raw samples, checking ful
 Set NOISE_GAIN=880, nominal sigma=880 per component. For uncoded Gray QPSK at one complex sample per symbol, signal power is 2*A^2, noise power is 2*sigma^2, SNR=signal/noise, Eb/N0=SNR/2 and BER=Q(sqrt(2*Eb/N0)). Ideal BER 0.01 requires Eb/N0 approximately 4.323193 dB and SNR 7.333493 dB. Quantized gain 880 gives Eb/N0 4.326646 dB, SNR 7.336946 dB and theoretical BER approximately 0.009975377.
 
 Check three consecutive 10000-bit noisy BER sessions, each concurrently with a 5000-symbol power acquisition. Require per-session BER 0.005..0.015 and aggregate BER over 30000 bits 0.007..0.013, coherent guarded result reads, no missed sessions and no reacquisition. Require signal power exactly 8388608 ADC-units squared, average noise power within 10 percent of 1548800, and power-derived SNR and Eb/N0 within 0.5 dB of the quantized target. Log measured powers, BER, SNR and Eb/N0 for each trial. Stop BER/transmission and return noise to bypass afterward.
+
+
+
+###################################################################
+## Version 1.5
+###################################################################
+
+Fix IQ Capture RAM Inference
+Modification
+In src/iq_capture_ram.vhd, replace the existing process with an explicit synchronous RAM read, independent of the write condition:
+
+When en is asserted, always register ram(addr) into a read data register.
+
+When both en and we are asserted, write di into the RAM and separately register the bypass data.
+
+Register the bypass selection to preserve the write-first behavior: after a write operation, dout presents the newly written data.
+
+Preserve the output value when en = '0', the existing latency, the interface ports, the memory depth, and the absence of reset on the memory cells.
+
+###################################################################
+## Version 1.6
+###################################################################
+
+Instantiate a smaller version of the awgn generator with the following generic in the awgn_generator.vhd file instantiating bm_axis_rtl
+
+--    -- Optimized parameters
+--    generic (
+--        -- Uniform random number generator
+--        BM_U1_BITS               : integer := 32;
+--        BM_U2_BITS               : integer := 16;
+--        BM_PRNG_BITS             : integer := 64;
+--        BM_PRNG_SEED             : std_logic_vector(63 downto 0) := x"123456789ABCDEF1";
+--
+--        -- Logarithm
+--        BM_LOG_XY_BITS           : integer := 24;
+--        BM_LOG_X_BITS            : integer := 24;
+--        BM_LOG_Y_BITS            : integer := 24;
+--        BM_LOG_X_FRAC_BITS       : integer := 20;
+--        BM_LOG_Y_FRAC_BITS       : integer := 20;
+--        BM_LOG_Z_BITS            : integer := 24;
+--        BM_LOG_Z_FRAC_BITS       : integer := 20;
+--        BM_LOG_ITERATIONS        : integer := 20;
+--        BM_LOG_CONST_BITS        : integer := 24;
+--        BM_LOG_CONST_FRAC_BITS   : integer := 22;
+--        BM_LOG_OUTPUT_BITS       : integer := 24;
+--        BM_LOG_OUTPUT_FRAC_BITS  : integer := 16;
+--
+--        -- Square root
+--        BM_SQRT_INPUT_BITS       : integer := 24;
+--        BM_SQRT_INPUT_FRAC_BITS  : integer := 16;
+--        BM_SQRT_OUTPUT_BITS      : integer := 18;
+--        BM_SQRT_OUTPUT_FRAC_BITS : integer := 14;
+--        BM_SQRT_REMAINDER_BITS   : integer := 20;
+--
+--        -- Trigonometric functions
+--        BM_TRIG_XY_BITS          : integer := 16;
+--        BM_TRIG_X_BITS           : integer := 16;
+--        BM_TRIG_Y_BITS           : integer := 16;
+--        BM_TRIG_X_FRAC_BITS      : integer := 13;
+--        BM_TRIG_Y_FRAC_BITS      : integer := 13;
+--        BM_TRIG_Z_BITS           : integer := 16;
+--        BM_TRIG_Z_FRAC_BITS      : integer := 14;
+--        BM_TRIG_ITERATIONS       : integer := 16;
+--        BM_TRIG_CONST_BITS       : integer := 16;
+--        BM_TRIG_CONST_FRAC_BITS  : integer := 15;
+--
+--        -- Output configuration
+--        BM_OUTPUT_BITS           : integer := 16;
+--        BM_OUTPUT_FRAC_BITS      : integer := 10;
+--        BM_ROUNDING_MODE         : integer := 0;
+--        BM_OVERFLOW_MODE         : integer := 0
+--    );
