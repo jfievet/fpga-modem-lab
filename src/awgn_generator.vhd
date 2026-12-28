@@ -113,6 +113,51 @@ begin
     -- The unmodified core accepts scalar-count commands. Even batches preserve
     -- Box-Muller pair order; a full FIFO naturally stalls its entire pipeline.
     noise : entity awgn_lib.bm_axis_rtl
+    -- Medium size
+--    generic map (
+--            -- Uniform random number generator.
+--            BM_U1_BITS => 32,
+--            BM_U2_BITS => 16,
+--            BM_PRNG_BITS => 64,
+--            BM_PRNG_SEED => x"123456789ABCDEF1",
+--            -- Logarithm.
+--            BM_LOG_XY_BITS => 24,
+--            BM_LOG_X_BITS => 24,
+--            BM_LOG_Y_BITS => 24,
+--            BM_LOG_X_FRAC_BITS => 20,
+--            BM_LOG_Y_FRAC_BITS => 20,
+--            BM_LOG_Z_BITS => 24,
+--            BM_LOG_Z_FRAC_BITS => 20,
+--            BM_LOG_ITERATIONS => 20,
+--            BM_LOG_CONST_BITS => 24,
+--            BM_LOG_CONST_FRAC_BITS => 22,
+--            BM_LOG_OUTPUT_BITS => 24,
+--            BM_LOG_OUTPUT_FRAC_BITS => 16,
+--            -- Square root.
+--            BM_SQRT_INPUT_BITS => 24,
+--            BM_SQRT_INPUT_FRAC_BITS => 16,
+--            BM_SQRT_OUTPUT_BITS => 18,
+--            BM_SQRT_OUTPUT_FRAC_BITS => 14,
+--            BM_SQRT_REMAINDER_BITS => 20,
+--            -- Trigonometric functions.
+--            BM_TRIG_XY_BITS => 16,
+--            BM_TRIG_X_BITS => 16,
+--            BM_TRIG_Y_BITS => 16,
+--            BM_TRIG_X_FRAC_BITS => 13,
+--            BM_TRIG_Y_FRAC_BITS => 13,
+--            BM_TRIG_Z_BITS => 16,
+--            BM_TRIG_Z_FRAC_BITS => 14,
+--            BM_TRIG_ITERATIONS => 16,
+--            BM_TRIG_CONST_BITS => 16,
+--            BM_TRIG_CONST_FRAC_BITS => 15,
+--            -- Output configuration.
+--            BM_OUTPUT_BITS => 16,
+--            BM_OUTPUT_FRAC_BITS => 10,
+--            BM_ROUNDING_MODE => 0,
+--            BM_OVERFLOW_MODE => 0
+--        )
+
+        -- Tradeoff size
         generic map (
             -- Uniform random number generator.
             BM_U1_BITS => 32,
@@ -120,24 +165,24 @@ begin
             BM_PRNG_BITS => 64,
             BM_PRNG_SEED => x"123456789ABCDEF1",
             -- Logarithm.
-            BM_LOG_XY_BITS => 24,
-            BM_LOG_X_BITS => 24,
-            BM_LOG_Y_BITS => 24,
-            BM_LOG_X_FRAC_BITS => 20,
-            BM_LOG_Y_FRAC_BITS => 20,
-            BM_LOG_Z_BITS => 24,
-            BM_LOG_Z_FRAC_BITS => 20,
-            BM_LOG_ITERATIONS => 20,
-            BM_LOG_CONST_BITS => 24,
-            BM_LOG_CONST_FRAC_BITS => 22,
-            BM_LOG_OUTPUT_BITS => 24,
-            BM_LOG_OUTPUT_FRAC_BITS => 16,
+            BM_LOG_XY_BITS => 18,
+            BM_LOG_X_BITS => 18,
+            BM_LOG_Y_BITS => 18,
+            BM_LOG_X_FRAC_BITS => 14,
+            BM_LOG_Y_FRAC_BITS => 14,
+            BM_LOG_Z_BITS => 18,
+            BM_LOG_Z_FRAC_BITS => 14,
+            BM_LOG_ITERATIONS => 16,
+            BM_LOG_CONST_BITS => 18,
+            BM_LOG_CONST_FRAC_BITS => 16,
+            BM_LOG_OUTPUT_BITS => 18,
+            BM_LOG_OUTPUT_FRAC_BITS => 11,
             -- Square root.
-            BM_SQRT_INPUT_BITS => 24,
-            BM_SQRT_INPUT_FRAC_BITS => 16,
-            BM_SQRT_OUTPUT_BITS => 18,
-            BM_SQRT_OUTPUT_FRAC_BITS => 14,
-            BM_SQRT_REMAINDER_BITS => 20,
+            BM_SQRT_INPUT_BITS => 18,
+            BM_SQRT_INPUT_FRAC_BITS => 11,
+            BM_SQRT_OUTPUT_BITS => 16,
+            BM_SQRT_OUTPUT_FRAC_BITS => 12,
+            BM_SQRT_REMAINDER_BITS => 18,
             -- Trigonometric functions.
             BM_TRIG_XY_BITS => 16,
             BM_TRIG_X_BITS => 16,
@@ -155,6 +200,7 @@ begin
             BM_ROUNDING_MODE => 0,
             BM_OVERFLOW_MODE => 0
         )
+
         port map (
             aclk => clk, aresetn => engine_reset_n,
             s_axis_tdata => x"00010000", s_axis_tvalid => engine_reset_n,
